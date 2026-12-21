@@ -15,8 +15,10 @@ import {
 } from 'lucide-react'
 import { email, post, resources, sessions, telegram, updates } from './content'
 import './App.css'
+import { CopyEmail, Tools, Pathway } from './Experience'
 
 const links = [
+  'Path',
   'Programs',
   'Resources',
   'Announcements',
@@ -55,10 +57,10 @@ function Brand() {
       className="flex items-center gap-2.5 font-bold text-xl tracking-tight"
     >
       <img
-        width="44"
-        height="44"
+        width="64"
+        height="64"
         src="/brand/logo.jpg"
-        className="rounded-full"
+        className="emblem"
         alt=""
       />
       <span>
@@ -88,19 +90,68 @@ function NavLinks() {
 }
 
 function Header() {
+  const progress = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    function update() {
+      if (progress.current)
+        progress.current.style.transform =
+          'scaleX(' +
+          Math.max(
+            0,
+            Math.min(
+              1,
+              scrollY /
+                Math.max(
+                  1,
+                  document.documentElement.scrollHeight - innerHeight,
+                ),
+            ),
+          ) +
+          ')'
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(document.body)
+    window.addEventListener('scroll', update, { passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', update)
+    }
+  }, [])
   const drawer = useRef<HTMLDialogElement>(null)
   return (
     <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200">
       <div className="wrap flex items-center justify-between h-18 lg:h-20">
+        <div ref={progress} className="progress" />
         <Brand />
-        <nav className="hidden lg:flex gap-7">
+        <nav className="hidden xl:flex gap-5">
           <NavLinks />
         </nav>
+        <Tools
+          entries={[
+            ['Explore', 'Bridge Your Path', '#path'],
+            ...links.map((label) => [
+              'Jump',
+              label,
+              label === 'Announcements'
+                ? '#updates'
+                : '#' + label.toLowerCase(),
+            ]),
+            [
+              'Programs',
+              'College Application Bootcamp · July 2026',
+              '#college',
+            ],
+            ...programs.map(({ title, href }) => ['Programs', title, href]),
+            ['Contact', 'Join Telegram', telegram],
+            ['Contact', email, 'mailto:' + email],
+            ...questions.map(([q], i) => ['FAQ', q, '#question' + i]),
+          ]}
+        />
         <div className="hidden lg:block">
           <Join />
         </div>
         <button
-          className="lg:hidden p-2"
+          className="xl:hidden p-2"
           aria-label="Open menu"
           aria-haspopup="dialog"
           onClick={() => drawer.current?.showModal()}
@@ -269,6 +320,7 @@ const questions = [
 ] as const
 
 export default function App() {
+  const recap = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const target = location.hash.slice(1) || location.pathname.split('/')[1]
     if (target)
@@ -292,10 +344,28 @@ export default function App() {
     <>
       <Header />
       <main>
-        <div id="home" className="hero">
+        <div
+          id="home"
+          className="hero"
+          onPointerMove={(event) => {
+            if (event.pointerType !== 'mouse') return
+            const el = event.currentTarget
+            const rect = el.getBoundingClientRect()
+            el.style.setProperty('--x', event.clientX - rect.left + 'px')
+            el.style.setProperty('--y', event.clientY - rect.top + 'px')
+          }}
+        >
           <div className="wrap relative z-10">
-            <div className="badge">
-              <i /> Student-led in Ethiopia
+            <div className="seal">
+              <img
+                src="/brand/logo.jpg"
+                width="84"
+                height="84"
+                alt="EduBridge Ethiopia"
+              />
+              <div className="badge">
+                <i /> Student-led in Ethiopia
+              </div>
             </div>
             <h1>
               From exams
@@ -308,17 +378,31 @@ export default function App() {
             </p>
             <div className="flex flex-wrap gap-3">
               <Join />
-              <a className="btn" href="#programs">
-                Explore programs <ArrowDown size={17} />
+              <a className="btn" href="#path">
+                Bridge Your Path <ArrowDown size={17} />
               </a>
             </div>
           </div>
           <img src="/brand/bridge.svg" alt="" fetchPriority="high" />
         </div>
+        <Pathway />
         <section id="programs" className="wrap">
           <small>Programs</small>
           <h2>How we help</h2>
-          <div className="grid lg:grid-cols-3 gap-5 mt-9">
+          <div className="bento">
+            {' '}
+            <article id="about" className="card mission">
+              <div>
+                <small>About EduBridge</small>
+                <h2>Students helping students</h2>
+              </div>
+              <p className="text-base">
+                We’re a student-led initiative in Ethiopia. We share study
+                notes, exam strategies and scholarship information so that
+                students can prepare for national exams and explore higher
+                education, whatever their background.
+              </p>
+            </article>
             {programs.map(({ icon: Icon, title, href, text, action }) => (
               <a className="card" key={title} href={href}>
                 <Icon size={46} />
@@ -334,11 +418,9 @@ export default function App() {
         <div className="tint">
           <section id="college" className="wrap split">
             <div>
-              <small>College applications</small>
+              <small className="badge">Completed Cohort</small>
               <h2>College Application Bootcamp</h2>
-              <p className="my-5">
-                <b>Completed</b> · July 20 to 24, 2026
-              </p>
+              <p className="my-5">July 20 to 24, 2026</p>
               <p>
                 High school and gap-year students met on Google Meet for free
                 sessions from 6:00 to 7:20 PM East Africa Time.
@@ -347,43 +429,60 @@ export default function App() {
                 Read the 2026 to 2027 senior roadmap <ArrowUpRight size={17} />
               </a>
             </div>
-            <div>
-              {sessions.map((title, i) => (
-                <div className="row" key={title}>
-                  <span className="min-w-14">Jul {20 + i}</span>
-                  {title}
-                </div>
-              ))}
-              <a className="link mt-5" href={post(83)}>
-                Bootcamp slides <ArrowUpRight size={17} />
-              </a>
+            <div className="self-center">
+              <button
+                className="btn primary"
+                onClick={() => recap.current?.showModal()}
+              >
+                View cohort recap <ArrowRight size={18} />
+              </button>
             </div>
+            <dialog
+              ref={recap}
+              className="popup"
+              aria-label="Bootcamp recap"
+              onClick={(e) => {
+                if (e.target === recap.current) recap.current.close()
+              }}
+            >
+              <div className="p-6">
+                <button
+                  className="float-right"
+                  aria-label="Close recap"
+                  onClick={() => recap.current?.close()}
+                >
+                  <X />
+                </button>
+                <small>Completed Cohort</small>
+                <h3>July 20 to 24, 2026</h3>
+                {sessions.map((title, i) => (
+                  <div className="row" key={title}>
+                    <span className="min-w-14">Jul {20 + i}</span>
+                    {title}
+                  </div>
+                ))}
+                <a className="link mt-5" href={post(83)}>
+                  Bootcamp slides <ArrowUpRight size={17} />
+                </a>
+                <a className="link mt-5 ml-4" href={post(84)}>
+                  Ms. Kaku’s slides
+                </a>
+              </div>
+            </dialog>
           </section>
         </div>
         <Library />
         <div className="tint">
           <Announcements />
         </div>
-        <section id="about" className="wrap split">
-          <div>
-            <small>About EduBridge</small>
-            <h2>Students helping students</h2>
-          </div>
-          <p className="text-xl">
-            We’re a student-led initiative in Ethiopia. We share study notes,
-            exam strategies and scholarship information so that students can
-            prepare for national exams and explore higher education, whatever
-            their background.
-          </p>
-        </section>
         <section id="faq" className="wrap split border-t border-slate-200">
           <div>
             <small>FAQ</small>
             <h2>Common questions</h2>
           </div>
           <div>
-            {questions.map(([q, a]) => (
-              <details key={q} name="faq">
+            {questions.map(([q, a], i) => (
+              <details id={'question' + i} key={q} name="faq">
                 <summary>
                   {q}
                   <Plus size={20} />
@@ -406,6 +505,7 @@ export default function App() {
               <Mail size={18} />
               {email}
             </a>
+            <CopyEmail />
           </section>
         </div>
       </main>
