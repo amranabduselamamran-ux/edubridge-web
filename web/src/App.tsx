@@ -348,7 +348,11 @@ export default function App() {
           id="home"
           className="hero"
           onPointerMove={(event) => {
-            if (event.pointerType !== 'mouse') return
+            if (
+              event.pointerType !== 'mouse' ||
+              matchMedia('(prefers-reduced-motion: reduce)').matches
+            )
+              return
             const el = event.currentTarget
             const rect = el.getBoundingClientRect()
             el.style.setProperty('--x', event.clientX - rect.left + 'px')
@@ -363,14 +367,12 @@ export default function App() {
                 height="84"
                 alt="EduBridge Ethiopia"
               />
-              <div className="badge">
-                <i /> Student-led in Ethiopia
-              </div>
+              <div className="badge">Student-led in Ethiopia</div>
             </div>
             <h1>
               From exams
               <br />
-              to <span>college.</span>
+              to <span>college</span>
             </h1>
             <p>
               Study for Grade 12 exams, find scholarships and plan your U.S.

@@ -1,3 +1,4 @@
+import { Crossing } from './Crossing'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowUpRight,
@@ -19,11 +20,7 @@ const goals = [
     icon: GraduationCap,
     title: 'College Application Bootcamp',
     context: 'Completed Cohort · July 20 to 24, 2026',
-    steps: [
-      ['July 20', 'Opening session', 68],
-      ['July 22', 'Common App & essays', 76],
-      ['July 24', 'Final Q&A and recap', 82],
-    ],
+    steps: null,
     action: 'Get bootcamp slides',
     href: post(83),
   },
@@ -92,36 +89,39 @@ export function Pathway() {
           <div key={index} className="journey">
             <h3>{goal.title}</h3>
             <p>{goal.context}</p>
-            <div className="diagram">
-              <svg
-                viewBox="0 0 600 100"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <g stroke="currentColor" fill="none" strokeWidth="2">
-                  <path d="M0 82Q65 64 100 12Q300 150 500 12Q535 64 600 82" />
-                  <path d="M100 4V100M500 4V100" strokeWidth="7" />
-                  {Array.from({ length: 19 }, (_, i) => (
-                    <path
-                      key={i}
-                      opacity=".5"
-                      d={`M${120 + i * 20} 88V${81 - 69 * ((i - 9) / 10) ** 2}`}
-                    />
-                  ))}
-                  <path d="M0 88H600" strokeWidth="6" />
-                  <path className="trace" d="M0 88H600" strokeWidth="4" />
-                </g>
-              </svg>
-              {goal.steps.map(([label, text, link]) => (
-                <a
-                  key={label}
-                  href={typeof link === 'number' ? post(link) : link}
+            {goal.steps ? (
+              <div className="diagram">
+                <svg
+                  viewBox="0 0 600 100"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
                 >
-                  <b>{label}</b>
-                  {text}
-                </a>
-              ))}
-            </div>
+                  <g stroke="currentColor" fill="none" strokeWidth="2">
+                    <path d="M0 82Q65 64 100 12Q300 150 500 12Q535 64 600 82" />
+                    <path d="M100 4V100M500 4V100" strokeWidth="7" />
+                    {Array.from({ length: 19 }, (_, i) => (
+                      <path
+                        key={i}
+                        opacity=".5"
+                        d={`M${120 + i * 20} 88V${81 - 69 * ((i - 9) / 10) ** 2}`}
+                      />
+                    ))}
+                    <path d="M0 88H600" strokeWidth="6" />
+                  </g>
+                </svg>
+                {goal.steps.map(([label, text, link]) => (
+                  <a
+                    key={label}
+                    href={typeof link === 'number' ? post(link) : link}
+                  >
+                    <b>{label}</b>
+                    {text}
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <Crossing />
+            )}
             <a className="btn primary" href={goal.href}>
               {goal.action} <ArrowUpRight size={17} />
             </a>

@@ -83,3 +83,27 @@
     }
   }
 }
+@font-face {
+  font-family: Fraunces;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --paper: #faf9f4;
+  --rule: #1745472b;
+  --display: Fraunces, Georgia, serif;
+  background: var(--paper);
+}
+[data-theme='dark'] {
+  --paper: #0c2025;
+  --rule: #acd8d342;
+}
+@media (prefers-reduced-motion: reduce) {
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
